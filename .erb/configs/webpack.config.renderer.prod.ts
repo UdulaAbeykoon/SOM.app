@@ -10,11 +10,13 @@ import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer';
 import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 import { merge } from 'webpack-merge';
 import TerserPlugin from 'terser-webpack-plugin';
+import dotenv from 'dotenv';
 import baseConfig from './webpack.config.base';
 import webpackPaths from './webpack.paths';
 import checkNodeEnv from '../scripts/check-node-env';
 import deleteSourceMaps from '../scripts/delete-source-maps';
 
+dotenv.config();
 checkNodeEnv('production');
 deleteSourceMaps();
 
@@ -69,6 +71,11 @@ const configuration: webpack.Configuration = {
         test: /\.(png|jpg|jpeg|gif)$/i,
         type: 'asset/resource',
       },
+      // Media
+      {
+        test: /\.(mp4|webm|ogg)$/i,
+        type: 'asset/resource',
+      },
       // SVG
       {
         test: /\.svg$/,
@@ -109,6 +116,9 @@ const configuration: webpack.Configuration = {
     new webpack.EnvironmentPlugin({
       NODE_ENV: 'production',
       DEBUG_PROD: false,
+      SUPABASE_URL: '',
+      SUPABASE_ANON_KEY: '',
+      AUTH_PORTAL_URL: '',
     }),
 
     new MiniCssExtractPlugin({
@@ -134,6 +144,10 @@ const configuration: webpack.Configuration = {
 
     new webpack.DefinePlugin({
       'process.type': '"renderer"',
+    }),
+
+    new webpack.ProvidePlugin({
+      process: 'process/browser',
     }),
   ],
 };

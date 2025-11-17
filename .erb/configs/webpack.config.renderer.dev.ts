@@ -7,9 +7,12 @@ import chalk from 'chalk';
 import { merge } from 'webpack-merge';
 import { execSync, spawn } from 'child_process';
 import ReactRefreshWebpackPlugin from '@pmmmwh/react-refresh-webpack-plugin';
+import dotenv from 'dotenv';
 import baseConfig from './webpack.config.base';
 import webpackPaths from './webpack.paths';
 import checkNodeEnv from '../scripts/check-node-env';
+
+dotenv.config();
 
 // When an ESLint server is running, we can't set the NODE_ENV so we'll check if it's
 // at the dev webpack config is not accidentally run in a production environment
@@ -93,6 +96,11 @@ const configuration: webpack.Configuration = {
         test: /\.(png|jpg|jpeg|gif)$/i,
         type: 'asset/resource',
       },
+      // Media
+      {
+        test: /\.(mp4|webm|ogg)$/i,
+        type: 'asset/resource',
+      },
       // SVG
       {
         test: /\.svg$/,
@@ -141,6 +149,9 @@ const configuration: webpack.Configuration = {
      */
     new webpack.EnvironmentPlugin({
       NODE_ENV: 'development',
+      SUPABASE_URL: '',
+      SUPABASE_ANON_KEY: '',
+      AUTH_PORTAL_URL: '',
     }),
 
     new webpack.LoaderOptionsPlugin({
@@ -161,6 +172,10 @@ const configuration: webpack.Configuration = {
       env: process.env.NODE_ENV,
       isDevelopment: process.env.NODE_ENV !== 'production',
       nodeModules: webpackPaths.appNodeModulesPath,
+    }),
+
+    new webpack.ProvidePlugin({
+      process: 'process/browser',
     }),
   ],
 
